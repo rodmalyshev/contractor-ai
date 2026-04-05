@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContractorAI — AI Receptionist + Website for Contractors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy-900: #0a1628;
+  --navy-800: #0f2035;
+  --navy-700: #142d4a;
+  --navy-600: #1a3a5c;
+  --navy-500: #1e4d78;
+  --orange-500: #f27a1a;
+  --orange-400: #ff8c2e;
+  --orange-300: #ffa45c;
+  --orange-600: #d96a10;
+  --white: #ffffff;
+  --gray-100: #f4f6f9;
+  --gray-200: #e2e7ee;
+  --gray-300: #c5cdd8;
+  --gray-500: #6b7a8d;
+  --gray-700: #374151;
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--gray-700);
+  background: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAV ─── */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10, 22, 40, 0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: box-shadow 0.3s;
+}
+.nav.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 68px;
+}
+.logo {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.35rem; color: var(--white); text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-400));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: var(--white); font-weight: 800;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  color: var(--gray-300); text-decoration: none; font-size: 0.9rem;
+  font-weight: 500; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--orange-400); }
+.nav-cta {
+  background: var(--orange-500); color: var(--white) !important;
+  padding: 9px 22px; border-radius: 8px; font-weight: 600 !important;
+  transition: background 0.2s, transform 0.15s;
+}
+.nav-cta:hover { background: var(--orange-600); transform: translateY(-1px); }
+.mobile-toggle { display: none; background: none; border: none; cursor: pointer; }
+.mobile-toggle span {
+  display: block; width: 24px; height: 2px; background: var(--white);
+  margin: 5px 0; transition: 0.3s;
+}
+
+/* ─── HERO ─── */
+.hero {
+  background: linear-gradient(168deg, var(--navy-900) 0%, var(--navy-700) 55%, var(--navy-600) 100%);
+  padding: 140px 24px 90px; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -120px; right: -80px;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,122,26,0.08) 0%, transparent 70%);
+}
+.hero::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+  background: linear-gradient(to bottom, transparent, rgba(10,22,40,0.3));
+}
+.hero-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  position: relative; z-index: 1;
+}
+.hero-text h1 {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.15;
+  color: var(--white); margin-bottom: 18px;
+}
+.hero-text h1 span { color: var(--orange-400); }
+.hero-sub {
+  font-size: 1.2rem; color: var(--gray-300); margin-bottom: 32px;
+  line-height: 1.6; max-width: 480px;
+}
+.hero-sub strong { color: var(--orange-300); font-weight: 600; }
+.hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-400));
+  color: var(--white); padding: 15px 32px; border-radius: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;
+  text-decoration: none; border: none; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(242,122,26,0.35);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(242,122,26,0.45); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08); color: var(--white);
+  padding: 15px 28px; border-radius: 10px;
+  font-family: var(--font-display); font-weight: 600; font-size: 1rem;
+  text-decoration: none; border: 1px solid rgba(255,255,255,0.15);
+  transition: background 0.2s;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.14); }
+.hero-img {
+  background: linear-gradient(135deg, var(--navy-600), var(--navy-500));
+  border-radius: 16px; aspect-ratio: 4/3; display: flex;
+  align-items: center; justify-content: center; position: relative;
+  border: 1px solid rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+.hero-img::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg, transparent, transparent 20px,
+    rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 40px
+  );
+}
+.placeholder-icon {
+  font-size: 3rem; opacity: 0.25; color: var(--white);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 0.85rem; font-weight: 500;
+}
+.placeholder-icon svg { width: 56px; height: 56px; opacity: 0.4; }
+.trust-bar {
+  max-width: 1200px; margin: 0 auto; padding: 40px 24px 0;
+  display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.trust-item {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--gray-300); font-size: 0.85rem; font-weight: 500;
+}
+.trust-item svg { width: 20px; height: 20px; color: var(--orange-400); flex-shrink: 0; }
+
+/* ─── SECTION COMMON ─── */
+.section { padding: 90px 24px; }
+.section-dark { background: var(--navy-900); color: var(--white); }
+.section-light { background: var(--gray-100); }
+.container { max-width: 1200px; margin: 0 auto; }
+.section-label {
+  font-family: var(--font-display); font-weight: 700; font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 2.5px;
+  color: var(--orange-500); margin-bottom: 12px;
+}
+.section-dark .section-label { color: var(--orange-400); }
+.section-title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.2;
+  margin-bottom: 16px;
+}
+.section-subtitle {
+  font-size: 1.05rem; color: var(--gray-500); max-width: 560px;
+  line-height: 1.7;
+}
+.section-dark .section-subtitle { color: var(--gray-300); }
+
+/* ─── PAIN POINTS ─── */
+.pain-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  margin-top: 50px;
+}
+.pain-card {
+  background: var(--white); border-radius: 14px; padding: 36px 28px;
+  border: 1px solid var(--gray-200); position: relative;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.pain-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+.pain-icon {
+  width: 52px; height: 52px; border-radius: 12px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #fee8d6, #fdd6b0);
+}
+.pain-icon svg { width: 26px; height: 26px; color: var(--orange-600); }
+.pain-card h3 {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.15rem;
+  color: var(--navy-800); margin-bottom: 10px;
+}
+.pain-card p { color: var(--gray-500); line-height: 1.65; font-size: 0.95rem; }
+.pain-stat {
+  display: inline-block; margin-top: 14px; padding: 5px 12px;
+  background: #fef3e8; border-radius: 6px;
+  font-weight: 600; font-size: 0.82rem; color: var(--orange-600);
+}
+
+/* ─── PRICING ─── */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  margin-top: 50px;
+}
+.price-card {
+  background: rgba(255,255,255,0.04); border-radius: 16px; padding: 38px 30px;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: transform 0.25s, border-color 0.25s;
+  position: relative;
+}
+.price-card:hover { transform: translateY(-4px); }
+.price-card.featured {
+  border-color: var(--orange-500);
+  background: linear-gradient(170deg, rgba(242,122,26,0.08), rgba(255,255,255,0.02));
+}
+.price-badge {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-400));
+  color: var(--white); font-family: var(--font-display); font-weight: 700;
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px;
+  padding: 5px 18px; border-radius: 20px;
+}
+.price-card h3 {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
+  color: var(--gray-300); margin-bottom: 6px;
+}
+.price-amount {
+  font-family: var(--font-display); font-weight: 800; font-size: 2.8rem;
+  color: var(--white); line-height: 1;
+}
+.price-amount span { font-size: 1rem; font-weight: 500; color: var(--gray-500); }
+.price-desc { color: var(--gray-500); font-size: 0.9rem; margin: 12px 0 24px; line-height: 1.5; }
+.price-features { list-style: none; margin-bottom: 28px; }
+.price-features li {
+  padding: 8px 0; font-size: 0.9rem; color: var(--gray-300);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.price-features li::before {
+  content: '✓'; color: var(--orange-400); font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.price-btn {
+  display: block; width: 100%; text-align: center; padding: 14px;
+  border-radius: 10px; font-family: var(--font-display); font-weight: 700;
+  font-size: 0.95rem; text-decoration: none; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s; border: none;
+}
+.price-btn-primary {
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-400));
+  color: var(--white); box-shadow: 0 4px 20px rgba(242,122,26,0.3);
+}
+.price-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(242,122,26,0.45); }
+.price-btn-outline {
+  background: transparent; color: var(--white);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.price-btn-outline:hover { border-color: var(--orange-400); color: var(--orange-400); }
+
+/* ─── FEATURES ─── */
+.features-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px;
+  margin-top: 50px;
+}
+.feat-card {
+  display: flex; gap: 18px; padding: 26px; border-radius: 12px;
+  background: var(--white); border: 1px solid var(--gray-200);
+  transition: transform 0.2s;
+}
+.feat-card:hover { transform: translateY(-2px); }
+.feat-icon {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  background: var(--navy-900); display: flex; align-items: center; justify-content: center;
+}
+.feat-icon svg { width: 22px; height: 22px; color: var(--orange-400); }
+.feat-card h4 {
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+  color: var(--navy-800); margin-bottom: 5px;
+}
+.feat-card p { font-size: 0.9rem; color: var(--gray-500); line-height: 1.55; }
+
+/* ─── CTA / FORM ─── */
+.cta-section {
+  background: linear-gradient(168deg, var(--navy-900) 0%, var(--navy-700) 100%);
+  padding: 90px 24px; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; top: -50%; right: -20%;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,122,26,0.06) 0%, transparent 70%);
+}
+.cta-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  position: relative; z-index: 1;
+}
+.cta-text h2 {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.8rem, 3vw, 2.5rem); color: var(--white);
+  line-height: 1.2; margin-bottom: 16px;
+}
+.cta-text h2 span { color: var(--orange-400); }
+.cta-text p { color: var(--gray-300); font-size: 1.05rem; line-height: 1.7; max-width: 440px; margin-bottom: 24px; }
+.cta-points { list-style: none; }
+.cta-points li {
+  padding: 6px 0; color: var(--gray-300); font-size: 0.95rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.cta-points li::before { content: '✓'; color: var(--orange-400); font-weight: 700; }
+.form-card {
+  background: rgba(255,255,255,0.04); border-radius: 18px;
+  padding: 40px 34px; border: 1px solid rgba(255,255,255,0.08);
+}
+.form-card h3 {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.3rem;
+  color: var(--white); margin-bottom: 6px;
+}
+.form-card .form-sub { color: var(--gray-500); font-size: 0.88rem; margin-bottom: 26px; }
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 0.82rem; font-weight: 600;
+  color: var(--gray-300); margin-bottom: 6px;
+}
+.form-group input, .form-group select {
+  width: 100%; padding: 13px 16px; border-radius: 10px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  color: var(--white); font-family: var(--font-body); font-size: 0.95rem;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.form-group input::placeholder { color: var(--gray-500); }
+.form-group input:focus, .form-group select:focus {
+  outline: none; border-color: var(--orange-500);
+}
+.form-group select option { background: var(--navy-800); color: var(--white); }
+.form-submit {
+  width: 100%; padding: 15px; margin-top: 8px;
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-400));
+  color: var(--white); border: none; border-radius: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(242,122,26,0.3);
+}
+.form-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(242,122,26,0.45); }
+.form-note { text-align: center; color: var(--gray-500); font-size: 0.78rem; margin-top: 14px; }
+
+/* ─── FOOTER ─── */
+.footer {
+  background: var(--navy-900); border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 60px 24px 30px;
+}
+.footer-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px;
+}
+.footer-brand p { color: var(--gray-500); font-size: 0.9rem; line-height: 1.65; max-width: 360px; margin-top: 14px; }
+.footer h4 {
+  font-family: var(--font-display); font-weight: 700; font-size: 0.9rem;
+  color: var(--white); margin-bottom: 16px;
+}
+.footer a { color: var(--gray-500); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+.footer a:hover { color: var(--orange-400); }
+.footer-links { list-style: none; }
+.footer-links li { margin-bottom: 10px; }
+.footer-bottom {
+  max-width: 1200px; margin: 40px auto 0; padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--gray-500); font-size: 0.82rem;
+}
+
+/* ─── ANIMATIONS ─── */
+.fade-up {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: 1fr; text-align: center; }
+  .hero-text h1 { font-size: 2rem; }
+  .hero-sub { margin: 0 auto 28px; }
+  .hero-btns { justify-content: center; }
+  .hero-img { max-width: 480px; margin: 0 auto; }
+  .pain-grid { grid-template-columns: 1fr; max-width: 480px; margin: 50px auto 0; }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 420px; margin: 50px auto 0; }
+  .features-grid { grid-template-columns: 1fr; }
+  .cta-grid { grid-template-columns: 1fr; text-align: center; }
+  .cta-text p { margin: 0 auto 24px; }
+  .cta-points { display: inline-block; text-align: left; }
+  .footer-grid { grid-template-columns: 1fr; text-align: center; }
+  .footer-brand p { margin: 14px auto 0; }
+  .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+}
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 68px; left: 0; right: 0;
+    background: var(--navy-900); padding: 20px 24px; gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .mobile-toggle { display: block; }
+  .hero { padding: 120px 20px 60px; }
+  .section { padding: 60px 20px; }
+  .cta-section { padding: 60px 20px; }
+  .form-card { padding: 28px 22px; }
+  .trust-bar { gap: 20px; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">C</div>
+      ContractorAI
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#problems">Problems</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#features">Features</a>
+      <a href="#start" class="nav-cta">Start Free Trial</a>
+    </div>
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-text fade-up">
+      <h1>Capture Every Lead —<br><span>AI Receptionist + Website</span> for Contractors</h1>
+      <p class="hero-sub">Automate inbound calls, 24/7. Never miss another job opportunity.<br><strong>Start at $99/month.</strong></p>
+      <div class="hero-btns">
+        <a href="#start" class="btn-primary">
+          Start Free Trial
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#pricing" class="btn-secondary">View Pricing</a>
+      </div>
+    </div>
+    <div class="hero-img fade-up" style="transition-delay:0.15s">
+      <div class="placeholder-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Dashboard Preview
+      </div>
+    </div>
+  </div>
+  <div class="trust-bar fade-up" style="transition-delay:0.3s">
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      No contracts, cancel anytime
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      Live in under 48 hours
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      500+ Contractors Served
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMS -->
+<section class="section section-light" id="problems">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">You're Losing Jobs Every Single Day</h2>
+      <p class="section-subtitle">Most contractors don't have the systems to capture and convert leads. Here's what that costs you.</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card fade-up">
+        <div class="pain-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.05 5A5 5 0 0119 8.95M15.05 1A9 9 0 0123 8.94m-1 7.98v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <h3>Missing Calls = Missing Revenue</h3>
+        <p>When you're on a job site, you can't answer the phone. Every missed call is a homeowner who called your competitor instead.</p>
+        <div class="pain-stat">62% of calls go to voicemail</div>
+      </div>
+      <div class="pain-card fade-up" style="transition-delay:0.1s">
+        <div class="pain-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        </div>
+        <h3>No Website = No Credibility</h3>
+        <p>Homeowners Google you before calling. If you don't have a professional site, they move on — even if you do great work.</p>
+        <div class="pain-stat">81% check online before hiring</div>
+      </div>
+      <div class="pain-card fade-up" style="transition-delay:0.2s">
+        <div class="pain-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>No Follow-Up System</h3>
+        <p>Leads come in but fall through the cracks. Without a system, you forget to follow up and leave money on the table.</p>
+        <div class="pain-stat">80% of sales need 5+ follow-ups</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section section-dark" id="pricing">
+  <div class="container">
+    <div class="fade-up" style="text-align:center">
+      <div class="section-label">Simple Pricing</div>
+      <h2 class="section-title" style="color:var(--white)">Pick the Plan That Fits Your Business</h2>
+      <p class="section-subtitle" style="margin:0 auto">No hidden fees. No long-term contracts. Scale up as you grow.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- Starter -->
+      <div class="price-card fade-up">
+        <h3>Starter</h3>
+        <div class="price-amount">$99<span>/mo</span></div>
+        <p class="price-desc">Perfect for solo contractors ready to look professional and stop missing calls.</p>
+        <ul class="price-features">
+          <li>1-page professional website</li>
+          <li>AI voice agent (100 minutes)</li>
+          <li>Basic lead capture form</li>
+          <li>SMS notifications for new leads</li>
+          <li>Mobile-friendly design</li>
+        </ul>
+        <a href="#start" class="price-btn price-btn-outline">Get Started</a>
+      </div>
+      <!-- Growth -->
+      <div class="price-card featured fade-up" style="transition-delay:0.1s">
+        <div class="price-badge">Most Popular</div>
+        <h3>Growth</h3>
+        <div class="price-amount">$199<span>/mo</span></div>
+        <p class="price-desc">For contractors ready to build a real lead pipeline and automate follow-ups.</p>
+        <ul class="price-features">
+          <li>Multi-page website + SEO</li>
+          <li>AI voice agent (500 minutes)</li>
+          <li>CRM with lead tracking</li>
+          <li>Automated follow-up sequences</li>
+          <li>Google review requests</li>
+          <li>Monthly performance report</li>
+        </ul>
+        <a href="#start" class="price-btn price-btn-primary">Start Free Trial</a>
+      </div>
+      <!-- Pro -->
+      <div class="price-card fade-up" style="transition-delay:0.2s">
+        <h3>Pro</h3>
+        <div class="price-amount">$399<span>/mo</span></div>
+        <p class="price-desc">Full-service growth engine for established contractors scaling fast.</p>
+        <ul class="price-features">
+          <li>Custom website + landing pages</li>
+          <li>AI voice agent (unlimited)</li>
+          <li>Advanced CRM + pipeline</li>
+          <li>Multi-channel automations</li>
+          <li>Reputation management</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <a href="#start" class="price-btn price-btn-outline">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section section-light" id="features">
+  <div class="container">
+    <div class="fade-up" style="text-align:center">
+      <div class="section-label">What You Get</div>
+      <h2 class="section-title">Everything You Need to Win More Jobs</h2>
+      <p class="section-subtitle" style="margin:0 auto">A complete system — not just a website. Built specifically for contractors.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card fade-up">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div>
+          <h4>Professional Contractor Website</h4>
+          <p>Custom-designed, mobile-first site that builds trust and ranks on Google. Showcases your work, reviews, and services.</p>
+        </div>
+      </div>
+      <div class="feat-card fade-up" style="transition-delay:0.08s">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <div>
+          <h4>AI Voice Agent (24/7 Receptionist)</h4>
+          <p>Answers calls, qualifies leads, books estimates, and sends you a summary — even at 2 AM or when you're on a roof.</p>
+        </div>
+      </div>
+      <div class="feat-card fade-up" style="transition-delay:0.16s">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div>
+          <h4>Built-In CRM</h4>
+          <p>Track every lead from first call to signed contract. See your pipeline, set reminders, and never drop the ball again.</p>
+        </div>
+      </div>
+      <div class="feat-card fade-up" style="transition-delay:0.24s">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div>
+          <h4>Automated Follow-Ups</h4>
+          <p>Text and email sequences that nurture leads automatically. Turn "maybe later" into "when can you start?"</p>
+        </div>
+      </div>
+      <div class="feat-card fade-up" style="transition-delay:0.32s">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div>
+          <h4>Review & Reputation Management</h4>
+          <p>Automatically request Google reviews after every job. Build a 5-star reputation that sells for you.</p>
+        </div>
+      </div>
+      <div class="feat-card fade-up" style="transition-delay:0.4s">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div>
+          <h4>Performance Dashboard</h4>
+          <p>See exactly how many calls came in, leads captured, and jobs booked. Know your numbers, grow your business.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / FORM -->
+<section class="cta-section" id="start">
+  <div class="cta-grid">
+    <div class="cta-text fade-up">
+      <h2>Ready to Stop Losing Jobs?<br><span>Start Your Free Trial Today.</span></h2>
+      <p>Get your AI receptionist and professional website live in under 48 hours. No credit card required to start.</p>
+      <ul class="cta-points">
+        <li>7-day free trial, full access</li>
+        <li>Setup done for you</li>
+        <li>Cancel anytime — no contracts</li>
+        <li>Dedicated onboarding call</li>
+      </ul>
+    </div>
+    <div class="form-card fade-up" style="transition-delay:0.15s">
+      <h3>Start Your Free Trial</h3>
+      <p class="form-sub">Fill out the form and we'll get you set up within 48 hours.</p>
+      <div class="form-group">
+        <label for="fname">Full Name</label>
+        <input type="text" id="fname" placeholder="e.g. John Smith">
+      </div>
+      <div class="form-group">
+        <label for="fphone">Phone Number</label>
+        <input type="tel" id="fphone" placeholder="(555) 123-4567">
+      </div>
+      <div class="form-group">
+        <label for="fbiz">Business Type</label>
+        <select id="fbiz">
+          <option value="" disabled selected>Select your trade</option>
+          <option>General Contractor</option>
+          <option>Electrician</option>
+          <option>Plumber</option>
+          <option>HVAC</option>
+          <option>Roofer</option>
+          <option>Painter</option>
+          <option>Landscaper</option>
+          <option>Remodeler</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <button class="form-submit" id="formSubmit">Start Free Trial →</button>
+      <p class="form-note">No credit card required. We'll call you within 24 hours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">
+        <div class="logo-mark">C</div>
+        ContractorAI
+      </a>
+      <p>We help contractors capture more leads and win more jobs with AI-powered tools — websites, voice agents, and automations built for the trades.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="#problems">Problems We Solve</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#start">Start Free Trial</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <ul class="footer-links">
+        <li><a href="mailto:hello@contractorai.com">hello@contractorai.com</a></li>
+        <li><a href="tel:+15551234567">(555) 123-4567</a></li>
+        <li><a href="#">Austin, TX</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 ContractorAI. All rights reserved.</span>
+    <span>
+      <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Service</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+// Nav scroll effect
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Mobile menu toggle
+const toggle = document.getElementById('mobileToggle');
+const links = document.getElementById('navLinks');
+toggle.addEventListener('click', () => links.classList.toggle('open'));
+links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Form submit
+document.getElementById('formSubmit').addEventListener('click', () => {
+  const name = document.getElementById('fname').value.trim();
+  const phone = document.getElementById('fphone').value.trim();
+  const biz = document.getElementById('fbiz').value;
+  if (!name || !phone || !biz) {
+    alert('Please fill out all fields to get started.');
+    return;
+  }
+  const btn = document.getElementById('formSubmit');
+  btn.textContent = '✓ We\'ll be in touch!';
+  btn.style.background = '#16a34a';
+  btn.style.boxShadow = '0 4px 20px rgba(22,163,74,0.3)';
+  btn.disabled = true;
+});
+</script>
+</body>
+</html>
